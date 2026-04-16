@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="general/fragmentos :: head"></head>
+<body>
+<header th:replace="general/fragmentos :: header"></header>
+
+<main class="container mt-4">
+    <h1>Login</h1>
+    <form th:action="@{/login}" method="post" class="w-50 mx-auto">
+        <div class="mb-3">
+            <label for="username" class="form-label">Email</label>
+            <input type="text" id="username" name="username" class="form-control"/>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" id="password" name="password" class="form-control"/>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+    </form>
+</main>
+
+<footer th:replace="general/fragmentos :: footer"></footer>
+</body>
+</html>
+
