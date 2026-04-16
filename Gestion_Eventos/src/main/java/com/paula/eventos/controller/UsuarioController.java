@@ -9,54 +9,67 @@ package com.paula.eventos.controller;
  * @author paulasteller
  */
 import com.paula.eventos.domain.Usuario;
+import com.paula.eventos.service.RolService;
 import com.paula.eventos.service.UsuarioService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
-@RequestMapping("/usuario")
 public class UsuarioController {
 
-    private final UsuarioService usuarioService;
+    @Autowired
+    private UsuarioService usuarioService;
 
-    public UsuarioController(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
+    @Autowired
+    private RolService rolService;
+
+    @GetMapping("/usuarios")
+    public String listadoUsuarios(Model model) {
+        var listaUsuarios = usuarioService.getUsuarios();
+        model.addAttribute("usuarios", listaUsuarios);
+        return "usuario/listaUsuarios";
     }
 
-    @GetMapping("/listado")
-    public String listado(Model model) {
-        model.addAttribute("usuarios", usuarioService.getUsuarios());
-        return "usuario/listado";
+    @GetMapping("/usuarios/nuevo")
+    public String nuevoUsuario(Usuario usuario, Model model) {
+        model.addAttribute("roles", rolService.getRoles());
+        return "usuario/formUsuario";
     }
 
-    @GetMapping("/nuevo")
-    public String nuevo(Model model) {
-        model.addAttribute("usuario", new Usuario());
-        return "usuario/formulario";
-    }
-
-    @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Usuario usuario) {
+    @PostMapping("/usuarios/guardar")
+    public String guardarUsuario(Usuario usuario) {
         usuarioService.save(usuario);
-        return "redirect:/usuario/listado";
+        return "redirect:/usuarios";
     }
 
-    @GetMapping("/editar/{id}")
-    public String editar(@PathVariable Long id, Model model) {
-        usuarioService.getUsuario(id).ifPresent(u -> model.addAttribute("usuario", u));
-        return "usuario/formulario";
+    @GetMapping("/usuarios/modificar/{id}")
+    public String modificarUsuario(@PathVariable("id") Long id, Model model) {
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuario = usuarioService.getUsuario(usuario);
+
+        model.addAttribute("usuario", usuario);
+        model.addAttribute("roles", rolService.getRoles());
+        return "usuario/formUsuario";
     }
 
-    @GetMapping("/eliminar/{id}")
-    public String eliminar(@PathVariable Long id) {
-        usuarioService.delete(id);
-        return "redirect:/usuario/listado";
+    @GetMapping("/usuarios/eliminar/{id}")
+    public String eliminarUsuario(@PathVariable("id") Long id) {
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuarioService.delete(usuario);
+        return "redirect:/usuarios";
     }
 
-    @GetMapping("/detalle/{id}")
-    public String detalle(@PathVariable Long id, Model model) {
-        usuarioService.getUsuario(id).ifPresent(u -> model.addAttribute("usuario", u));
-        return "usuario/detalle";
+    @GetMapping("/usuarios/detalle/{id}")
+    public String detalleUsuario(@PathVariable("id") Long id, Model model) {
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuario = usuarioService.getUsuario(usuario);
+
+        model.addAttribute("usuario", usuario);
+        return "usuario/detalleUsuario";
     }
 }

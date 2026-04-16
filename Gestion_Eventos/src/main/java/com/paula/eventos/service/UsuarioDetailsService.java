@@ -10,26 +10,44 @@ package com.paula.eventos.service;
  */
 import com.paula.eventos.domain.Usuario;
 import com.paula.eventos.repository.UsuarioRepository;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.*;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UsuarioDetailsService implements UserDetailsService {
-    private final UsuarioRepository usuarioRepository;
 
-    public UsuarioDetailsService(UsuarioRepository usuarioRepository) {
-        this.usuarioRepository = usuarioRepository;
-    }
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findByEmailAndActivoTrue(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + email));
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(email);
 
-        SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + usuario.getRol().getNombre());
+        if (usuarioOpt.isEmpty()) {
+            throw new UsernameNotFoundException("Usuario no encontrado");
+        }
 
-        return new User(usuario.getEmail(), usuario.getPassword(), java.util.List.of(authority));
+        Usuario usuario = usuarioOpt.get();
+
+        List<SimpleGrantedAuthority> roles = new ArrayList<>();
+        roles.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().getNombre()));
+
+        return new User(
+                usuario.getEmail(),
+                "{noop}" + usuario.getPassword(),
+                usuario.isAc2vo(),
+                true,
+                true,
+                true,
+                roles
+        );
     }
 }
-

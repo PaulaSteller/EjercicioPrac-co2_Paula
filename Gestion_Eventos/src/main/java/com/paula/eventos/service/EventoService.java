@@ -11,11 +11,13 @@ package com.paula.eventos.service;
 import com.paula.eventos.domain.Evento;
 import com.paula.eventos.repository.EventoRepository;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
 public class EventoService {
+
     private final EventoRepository eventoRepository;
 
     public EventoService(EventoRepository eventoRepository) {
@@ -34,7 +36,10 @@ public class EventoService {
         eventoRepository.deleteById(id);
     }
 
-    // Consultas avanzadas
+    public void delete(Evento evento) {
+        eventoRepository.delete(evento);
+    }
+
     public List<Evento> buscarPorEstadoActivo() {
         return eventoRepository.findByActivoTrue();
     }

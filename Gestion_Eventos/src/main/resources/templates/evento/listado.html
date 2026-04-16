@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Eventos</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center">Eventos Activos</h1>
+
+        <!-- Tabla de eventos -->
+        <table class="table table-striped mt-4">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Fecha</th>
+                    <th>Capacidad</th>
+                    <th>Activo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Itera sobre la lista de eventos -->
+                <tr th:each="evento : ${eventos}">
+                    <td th:text="${evento.nombre}"></td>
+                    <td th:text="${evento.descripcion}"></td>
+                    <td th:text="${evento.fecha}"></td>
+                    <td th:text="${evento.capacidad}"></td>
+                    <td th:text="${evento.activo}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Botón para volver al inicio -->
+        <div class="d-flex justify-content-center mt-4">
+            <a th:href="@{/'/'}" class="btn btn-secondary">Volver al inicio</a>
+        </div>
+    </div>
+</body>
+</html>

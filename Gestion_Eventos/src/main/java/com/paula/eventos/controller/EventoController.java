@@ -14,31 +14,65 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.util.List;
+
 @Controller
-@RequestMapping("/evento")
+@RequestMapping("/eventos")
 public class EventoController {
+
     private final EventoService eventoService;
 
     public EventoController(EventoService eventoService) {
         this.eventoService = eventoService;
     }
 
-    @GetMapping("/listado")
-    public String listado(Model model) {
-        model.addAttribute("eventos", eventoService.getEventos());
-        return "evento/listado";
+    @GetMapping
+    public String listarEventos(Model model) {
+        List<Evento> eventos = eventoService.getEventos();
+        model.addAttribute("eventos", eventos);
+        return "evento/eventos"; 
     }
 
-    @PostMapping("/guardar")
-    public String guardar(Evento evento) {
+    @GetMapping("/activos")
+    public String listarEventosActivos(Model model) {
+        List<Evento> activos = eventoService.buscarPorEstadoActivo();
+        model.addAttribute("eventos", activos);
+        return "evento/eventos";
+    }
+
+    @GetMapping("/fechas")
+    public String listarPorRangoFechas(@RequestParam LocalDate inicio,
+                                       @RequestParam LocalDate fin,
+                                       Model model) {
+        List<Evento> eventos = eventoService.buscarPorRangoFechas(inicio, fin);
+        model.addAttribute("eventos", eventos);
+        return "evento/eventos";
+    }
+
+    @GetMapping("/buscar")
+    public String buscarPorNombre(@RequestParam String nombre, Model model) {
+        List<Evento> eventos = eventoService.buscarPorNombre(nombre);
+        model.addAttribute("eventos", eventos);
+        return "evento/eventos";
+    }
+
+    @GetMapping("/activos/count")
+    public String contarEventosActivos(Model model) {
+        long total = eventoService.contarEventosActivos();
+        model.addAttribute("conteo", total);
+        return "evento/resultConteo";
+    }
+
+    @PostMapping
+    public String guardarEvento(@ModelAttribute Evento evento) {
         eventoService.save(evento);
-        return "redirect:/evento/listado";
+        return "redirect:/eventos";
     }
 
-    @PostMapping("/eliminar")
-    public String eliminar(@RequestParam Long id) {
+    @DeleteMapping("/{id}")
+    public String eliminarEvento(@PathVariable Long id) {
         eventoService.delete(id);
-        return "redirect:/evento/listado";
+        return "redirect:/eventos";
     }
 }
-

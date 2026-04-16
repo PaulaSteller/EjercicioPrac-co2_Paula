@@ -6,40 +6,46 @@ package com.paula.eventos;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@EnableWebSecurity
 public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        // Contraseñas en texto plano esto porque no me dejaba usar las de la BD
+        return NoOpPasswordEncoder.getInstance();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+        return authConfig.getAuthenticationManager();
+    }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/webjars/**", "/static/**").permitAll()
-                .requestMatchers("/", "/index", "/login", "/registro/**").permitAll() // raíz pública
-                .requestMatchers("/evento/**").hasAnyRole("ADMIN", "USUARIO", "VENDEDOR")
-                .requestMatchers("/usuario/**").hasRole("ADMIN")
-                .requestMatchers("/rol/**").hasRole("ADMIN")
+                .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/index", "/login", "/registro", "/css/**", "/js/**").permitAll()
                 .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
-                .loginPage("/login")              // usa login.html
-                .loginProcessingUrl("/login")     // procesa POST /login
-                .defaultSuccessUrl("/", true)     // después de login, redirige al inicio
+                )
+                .formLogin(form -> form
+                .loginPage("/login")
+                .defaultSuccessUrl("/", true)
                 .permitAll()
-            )
-            .logout(logout -> logout
+                )
+                .logout(logout -> logout
                 .logoutUrl("/logout")
-                .logoutSuccessUrl("/")
+                .logoutSuccessUrl("/login?logout")
                 .permitAll()
-            )
-            .csrf(csrf -> csrf.disable());
+                );
 
         return http.build();
     }
+
 }
-
-

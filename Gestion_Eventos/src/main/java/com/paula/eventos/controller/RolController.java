@@ -10,34 +10,45 @@ package com.paula.eventos.controller;
  */
 import com.paula.eventos.domain.Rol;
 import com.paula.eventos.service.RolService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
-@RequestMapping("/rol")
 public class RolController {
-    private final RolService rolService;
 
-    public RolController(RolService rolService) {
-        this.rolService = rolService;
+    @Autowired
+    private RolService rolService;
+
+    @GetMapping("/roles")
+    public String listadoRoles(Model model) {
+        var listaRoles = rolService.getRoles();
+        model.addAttribute("roles", listaRoles);
+        return "rol/listaRoles";
     }
 
-    @GetMapping("/listado")
-    public String listado(Model model) {
-        model.addAttribute("roles", rolService.getRoles());
-        return "rol/listado";
+    @GetMapping("/roles/nuevo")
+    public String nuevoRol(Rol rol) {
+        return "rol/formRol";
     }
 
-    @PostMapping("/guardar")
-    public String guardar(Rol rol) {
+    @PostMapping("/roles/guardar")
+    public String guardarRol(Rol rol) {
         rolService.save(rol);
-        return "redirect:/rol/listado";
+        return "redirect:/roles";
     }
 
-    @PostMapping("/eliminar")
-    public String eliminar(@RequestParam Long id) {
-        rolService.delete(id);
-        return "redirect:/rol/listado";
+    @GetMapping("/roles/modificar/{id}")
+    public String modificarRol(Rol rol, Model model) {
+        rol = rolService.getRol(rol);
+        model.addAttribute("rol", rol);
+        return "rol/formRol";
+    }
+
+    @GetMapping("/roles/eliminar/{id}")
+    public String eliminarRol(Rol rol) {
+        rolService.delete(rol);
+        return "redirect:/roles";
     }
 }

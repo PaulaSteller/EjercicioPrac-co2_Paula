@@ -9,21 +9,61 @@ package com.paula.eventos.domain;
  * @author paulasteller
  */
 import jakarta.persistence.*;
-import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDate;
 
-@Data
 @Entity
 @Table(name = "evento")
 public class Evento implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "nombre", length = 150)
     private String nombre;
+
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @Column(name = "fecha")
     private LocalDate fecha;
-    private Integer capacidad;
-    private Boolean activo = true;
+
+    @Column(name = "capacidad")
+    private int capacidad;
+
+    @Column(name = "activo")   // <-- nombre corregido
+    private boolean activo;
+
+    public Evento() {
+    }
+
+    public Evento(Long id, String nombre, String descripcion, LocalDate fecha, int capacidad, boolean activo) {
+        this.id = id;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.fecha = fecha;
+        this.capacidad = capacidad;
+        this.activo = activo;
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+
+    public LocalDate getFecha() { return fecha; }
+    public void setFecha(LocalDate fecha) { this.fecha = fecha; }
+
+    public int getCapacidad() { return capacidad; }
+    public void setCapacidad(int capacidad) { this.capacidad = capacidad; }
+
+    public boolean isActivo() { return activo; }
+    public void setActivo(boolean activo) { this.activo = activo; }
 }

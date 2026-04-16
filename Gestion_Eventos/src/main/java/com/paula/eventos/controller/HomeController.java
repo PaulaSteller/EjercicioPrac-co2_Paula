@@ -9,14 +9,16 @@ package com.paula.eventos.controller;
  * @author paulasteller
  */
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-public class RedirectController {
+public class HomeController {
 
     @GetMapping("/")
-    public String inicio() {
-        return "index";
+    public String index(Model model) {
+        model.addAttribute("mensaje", "Bienvenida, has iniciado sesión correctamente");
+        return "index"; 
     }
-
 }
+

@@ -14,8 +14,16 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface EventoRepository extends JpaRepository<Evento, Long> {
+
+    // Buscar eventos activos
     List<Evento> findByActivoTrue();
-    List<Evento> findByFechaBetween(LocalDate inicio, LocalDate fin);
-    List<Evento> findByNombreContainingIgnoreCase(String nombre);
+
+    // Contar eventos activos
     long countByActivoTrue();
+
+    // Buscar eventos por rango de fechas
+    List<Evento> findByFechaBetween(LocalDate inicio, LocalDate fin);
+
+    // Buscar eventos por nombre (ignora mayúsculas/minúsculas)
+    List<Evento> findByNombreContainingIgnoreCase(String nombre);
 }
